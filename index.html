@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abdullahi & Brothers | Payroll</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#102b50;--blue:#1769aa;--bg:#f3f6fb;--ink:#17263c;--muted:#718096;--line:#e5ebf3;--white:#fff;--green:#16845b;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:650}button.secondary{background:#eaf1f9;color:var(--navy)}button.danger{background:#b83b36}button:disabled{opacity:.55;cursor:not-allowed}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}.login-card{width:min(420px,100%);background:white;border-radius:18px;padding:30px;box-shadow:0 18px 55px #18365b18}.brandmark{width:48px;height:48px;border-radius:14px;background:var(--navy);color:white;display:grid;place-items:center;font-weight:800;font-size:20px}.login-card h1{font-size:22px;margin:16px 0 4px}.muted{color:var(--muted)}label{display:block;font-size:13px;font-weight:650;margin:14px 0 6px}input,select{width:100%;padding:11px 12px;border:1px solid #dce4ee;border-radius:9px;background:#fff;color:var(--ink)}input:focus,select:focus{outline:2px solid #b8d7f3;border-color:var(--blue)}.error{color:var(--red);font-size:13px;margin-top:12px;white-space:pre-wrap}
+#app{display:none;min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:var(--navy);color:white;padding:22px 15px;display:flex;flex-direction:column;z-index:2}.brand{display:flex;gap:11px;align-items:center;padding:3px 8px 25px}.brand .brandmark{background:#fff;color:var(--navy);flex:none}.brand strong{display:block;font-size:13px;line-height:1.3}.brand small{color:#b8c8dc}.navlabel{font-size:10px;color:#9eb2ca;letter-spacing:1.4px;padding:12px 10px 7px}.nav button{display:block;width:100%;text-align:left;background:transparent;color:#dbe7f5;margin:2px 0;padding:11px 12px;font-weight:550}.nav button.active,.nav button:hover{background:#ffffff1c;color:#fff}.sidebar-bottom{margin-top:auto}.main{margin-left:245px;padding:25px 30px;max-width:1600px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}.topbar h1{margin:0;font-size:25px}.topbar p{margin:4px 0 0;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.card,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 4px 16px #1c365008}.card small{color:var(--muted)}.card strong{display:block;font-size:25px;margin-top:7px}.panel{margin-top:18px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel h2{font-size:17px;margin:0}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:650;background:#fbfcfe}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e8f6ef;color:var(--green);font-size:11px;font-weight:700}.pill.off{background:#fff0ed;color:var(--red)}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.formactions{display:flex;gap:8px;margin-top:16px}.hidden{display:none!important}.notice{background:#fff8e8;border:1px solid #f1dfb5;color:#795719;padding:12px 14px;border-radius:10px;margin:15px 0;font-size:13px}.empty{padding:26px;text-align:center;color:var(--muted)}.right{display:flex;gap:8px;align-items:center}.search{max-width:260px}.section{display:none}.section.active{display:block}
+@media(max-width:900px){.sidebar{width:205px}.main{margin-left:205px;padding:20px}.cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){.sidebar{position:static;width:auto;height:auto;padding:12px}.brand{padding:4px 6px 10px}.nav{display:flex;overflow:auto;gap:5px}.navlabel,.sidebar-bottom{display:none}.nav button{white-space:nowrap;width:auto;font-size:12px;padding:8px}.main{margin:0;padding:16px}.cards{grid-template-columns:1fr 1fr}.topbar{align-items:flex-start}.topbar h1{font-size:20px}.formgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="login">
+ <div class="login-card">
+  <div class="brandmark">AB</div>
+  <h1>Payroll Management</h1>
+  <div class="muted">Abdullahi and Brothers Business Ventures</div>
+  <div id="configNotice" class="notice hidden">Supabase settings are not configured. Open this file's setup section and enter your Project URL and anon public key.</div>
+  <form id="loginForm">
+   <label>Email address</label><input id="email" type="email" autocomplete="username" required>
+   <label>Password</label><input id="password" type="password" autocomplete="current-password" required>
+   <div style="margin-top:18px"><button style="width:100%">Sign in as Admin</button></div>
+   <div id="loginError" class="error"></div>
+  </form>
+  <p class="muted" style="font-size:12px;margin-top:18px">Access is restricted to the admin account registered in the payroll database.</p>
+ </div>
+</div>
+<div id="app">
+ <aside class="sidebar">
+  <div class="brand"><div class="brandmark">AB</div><div><strong>ABDULLAHI & BROTHERS</strong><small>Payroll Management</small></div></div>
+  <div class="navlabel">WORKSPACE</div>
+  <nav class="nav">
+   <button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button>
+   <button data-page="employees">♙ &nbsp; Employees</button>
+   <button data-page="branches">⌂ &nbsp; Branches</button>
+   <button data-page="payroll">₦ &nbsp; Salary Payments</button>
+   <button data-page="loans">↗ &nbsp; Employee Loans</button>
+   <button data-page="attendance">◷ &nbsp; Attendance</button>
+   <button data-page="bonuses">＋ &nbsp; Bonuses</button>
+  </nav>
+  <div class="sidebar-bottom"><button class="secondary" id="logout" style="width:100%">Sign out</button></div>
+ </aside>
+ <main class="main">
+  <header class="topbar"><div><h1 id="pageTitle">Dashboard</h1><p>Monthly payroll overview and administration</p></div><div class="right"><span id="adminName" class="muted"></span><button class="secondary" id="refresh">Refresh</button></div></header>
+  <section id="dashboard" class="section active">
+   <div class="cards">
+    <div class="card"><small>Active Employees</small><strong id="statEmployees">—</strong></div>
+    <div class="card"><small>Branches</small><strong id="statBranches">—</strong></div>
+    <div class="card"><small>Pending Payments</small><strong id="statPending">—</strong></div>
+    <div class="card"><small>Paid This Month</small><strong id="statPaid">—</strong></div>
+   </div>
+   <div class="panel"><div class="panelhead"><h2>Recent employees</h2><button data-go="employees">Manage employees</button></div><div id="recentEmployees" class="tablewrap"></div></div>
+   <div class="notice">Payroll is not automatically paid by this website. Record a payment only after the bank transfer has been completed and verified.</div>
+  </section>
+  <section id="employees" class="section">
+   <div class="panel"><div class="panelhead"><h2>Employee records</h2><button id="addEmployee">＋ Add employee</button></div><div id="employeeTable" class="tablewrap"></div></div>
+   <div class="panel hidden" id="employeeFormPanel"><h2 id="employeeFormTitle">Add employee</h2><form id="employeeForm"><input type="hidden" id="employeeId"><div class="formgrid">
+    <div><label>Employee ID / Code *</label><input id="empCode" required></div><div><label>Full name *</label><input id="empName" required></div>
+    <div><label>Phone</label><input id="empPhone"></div><div><label>Email</label><input id="empEmail" type="email"></div>
+    <div><label>Branch</label><select id="empBranch"><option value="">Select branch</option></select></div><div><label>Job title</label><input id="empJob"></div>
+    <div><label>Basic monthly salary (₦) *</label><input id="empSalary" type="number" min="0" step="0.01" required></div><div><label>Employment date</label><input id="empDate" type="date"></div>
+    <div><label>Bank name</label><input id="empBank"></div><div><label>Account name</label><input id="empAccountName"></div>
+    <div><label>Account number</label><input id="empAccountNumber" inputmode="numeric" maxlength="20"></div><div><label>Status</label><select id="empStatus"><option value="active">Active</option><option value="inactive">Inactive</option><option value="terminated">Terminated</option></select></div>
+   </div><div class="formactions"><button>Save employee</button><button type="button" class="secondary" id="cancelEmployee">Cancel</button></div><div id="employeeError" class="error"></div></form></div>
+  </section>
+  <section id="branches" class="section"><div class="panel"><div class="panelhead"><h2>Branches</h2><button id="addBranch">＋ Add branch</button></div><div id="branchTable" class="tablewrap"></div></div>
+   <div class="panel hidden" id="branchFormPanel"><h2>Add branch</h2><form id="branchForm"><div class="formgrid"><div><label>Branch name *</label><input id="branchName" required></div><div><label>Branch code *</label><input id="branchCode" required></div><div><label>Address</label><input id="branchAddress"></div><div><label>Phone</label><input id="branchPhone"></div></div><div class="formactions"><button>Save branch</button><button type="button" class="secondary" id="cancelBranch">Cancel</button></div><div id="branchError" class="error"></div></form></div>
+  </section>
+  <section id="payroll" class="section"><div class="panel"><div class="panelhead"><h2>Salary payment records</h2><button id="loadPayroll">Refresh payments</button></div><div id="payrollTable" class="tablewrap"></div></div><div class="notice">This view lists payment records. Monthly payroll calculation and payment recording should be added after employee and salary setup is verified.</div></section>
+  <section id="loans" class="section"><div class="panel"><div class="panelhead"><h2>Employee loans</h2></div><div id="loanTable" class="tablewrap"></div></div></section>
+  <section id="attendance" class="section"><div class="panel"><div class="panelhead"><h2>Attendance records</h2></div><div id="attendanceTable" class="tablewrap"></div></div></section>
+  <section id="bonuses" class="section"><div class="panel"><div class="panelhead"><h2>Bonus records</h2></div><div id="bonusTable" class="tablewrap"></div></div></section>
+ </main>
+</div>
+<script>
+/*
+ SETUP:
+ 1) Replace the two values below with your Supabase Project URL and anon/public key.
+ 2) Never use a service_role or secret key in this browser file.
+*/
+const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_PUBLIC_KEY";
+let sb=null, currentAdmin=null, branchCache=[];
+const $=id=>document.getElementById(id);
+const money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showError(id,e){$(id).textContent=e?.message||String(e)}
+function table(rows,cols){if(!rows?.length)return '<div class="empty">No records found.</div>';return '<table><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+c[1](r)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function setPage(page){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('pageTitle').textContent=({dashboard:'Dashboard',employees:'Employees',branches:'Branches',payroll:'Salary Payments',loans:'Employee Loans',attendance:'Attendance',bonuses:'Bonuses'})[page]||page;loadPage(page)}
+async function adminCheck(user){const {data,error}=await sb.from('payroll_admins').select('full_name').eq('user_id',user.id).maybeSingle();if(error)throw error;if(!data)throw new Error('This account is not registered as a Payroll Admin. Add its user ID to payroll_admins first.');currentAdmin=data;$('adminName').textContent=data.full_name||user.email}
+async function enterApp(user){await adminCheck(user);$('login').style.display='none';$('app').style.display='block';await loadPage('dashboard')}
+async function loadBranches(){const {data,error}=await sb.from('payroll_branches').select('*').order('branch_name');if(error)throw error;branchCache=data||[];$('empBranch').innerHTML='<option value="">Select branch</option>'+branchCache.map(b=>`<option value="${b.id}">${esc(b.branch_name)}</option>`).join('');$('branchTable').innerHTML=table(branchCache,[['Branch',r=>esc(r.branch_name)],['Code',r=>esc(r.branch_code)],['Address',r=>esc(r.address||'—')],['Status',r=>`<span class="pill ${r.status==='active'?'':'off'}">${esc(r.status)}</span>`]])}
+async function loadEmployees(){const {data,error}=await sb.from('payroll_employees').select('*,payroll_branches(branch_name)').order('created_at',{ascending:false});if(error)throw error;const rows=data||[];const cols=[['Employee ID',r=>esc(r.employee_code)],['Name',r=>esc(r.full_name)],['Branch',r=>esc(r.payroll_branches?.branch_name||'—')],['Monthly salary',r=>money(r.basic_salary)],['Status',r=>`<span class="pill ${r.employment_status==='active'?'':'off'}">${esc(r.employment_status)}</span>`],['Action',r=>`<button class="secondary" onclick="editEmployee('${r.id}')">Edit</button>`]];$('employeeTable').innerHTML=table(rows,cols);$('recentEmployees').innerHTML=table(rows.slice(0,5),cols.slice(0,4));$('statEmployees').textContent=rows.filter(x=>x.employment_status==='active').length}
+async function loadDashboard(){await loadBranches();await loadEmployees();const {data,error}=await sb.from('salary_payments').select('amount,status,payment_date');if(error)throw error;const now=new Date(),month=now.getMonth(),year=now.getFullYear();const payments=data||[];$('statPending').textContent=payments.filter(x=>x.status==='pending').length;$('statPaid').textContent=money(payments.filter(x=>x.status==='paid'&&x.payment_date&&new Date(x.payment_date).getMonth()===month&&new Date(x.payment_date).getFullYear()===year).reduce((s,x)=>s+Number(x.amount||0),0));$('statBranches').textContent=branchCache.filter(x=>x.status==='active').length}
+async function loadPage(page){try{if(page==='dashboard')await loadDashboard();if(page==='branches')await loadBranches();if(page==='employees'){await loadBranches();await loadEmployees()}if(page==='payroll'){const {data,error}=await sb.from('salary_payments').select('*,payroll_employees(full_name,employee_code)').order('created_at',{ascending:false});if(error)throw error;$('payrollTable').innerHTML=table(data,[['Employee',r=>esc(r.payroll_employees?.full_name||'—')],['Amount',r=>money(r.amount)],['Method',r=>esc(r.payment_method)],['Reference',r=>esc(r.transaction_reference||'—')],['Date',r=>esc(r.payment_date||'—')],['Status',r=>`<span class="pill ${r.status==='paid'?'':'off'}">${esc(r.status)}</span>`]])}if(page==='loans'){const {data,error}=await sb.from('employee_loans').select('*,payroll_employees(full_name)').order('created_at',{ascending:false});if(error)throw error;$('loanTable').innerHTML=table(data,[['Employee',r=>esc(r.payroll_employees?.full_name||'—')],['Loan',r=>money(r.loan_amount)],['Monthly deduction',r=>money(r.monthly_deduction)],['Balance',r=>money(r.remaining_balance)],['Status',r=>esc(r.status)]])}if(page==='attendance'){const {data,error}=await sb.from('payroll_attendance').select('*,payroll_employees(full_name)').order('attendance_date',{ascending:false}).limit(100);if(error)throw error;$('attendanceTable').innerHTML=table(data,[['Date',r=>esc(r.attendance_date)],['Employee',r=>esc(r.payroll_employees?.full_name||'—')],['Status',r=>esc(r.status)],['Check in',r=>esc(r.check_in||'—')],['Check out',r=>esc(r.check_out||'—')]])}if(page==='bonuses'){const {data,error}=await sb.from('payroll_bonuses').select('*,payroll_employees(full_name)').order('bonus_date',{ascending:false});if(error)throw error;$('bonusTable').innerHTML=table(data,[['Date',r=>esc(r.bonus_date)],['Employee',r=>esc(r.payroll_employees?.full_name||'—')],['Bonus',r=>money(r.amount)],['Reason',r=>esc(r.reason||'—')]])}}catch(e){alert('Could not load '+page+': '+e.message)}}
+function resetEmployeeForm(){ $('employeeForm').reset();$('employeeId').value='';$('employeeFormTitle').textContent='Add employee';$('employeeFormPanel').classList.add('hidden');$('employeeError').textContent=''}
+window.editEmployee=async id=>{try{const {data,error}=await sb.from('payroll_employees').select('*').eq('id',id).single();if(error)throw error;$('employeeId').value=data.id;$('empCode').value=data.employee_code;$('empName').value=data.full_name;$('empPhone').value=data.phone||'';$('empEmail').value=data.email||'';$('empBranch').value=data.branch_id||'';$('empJob').value=data.job_title||'';$('empSalary').value=data.basic_salary;$('empDate').value=data.employment_date||'';$('empBank').value=data.bank_name||'';$('empAccountName').value=data.account_name||'';$('empAccountNumber').value=data.account_number||'';$('empStatus').value=data.employment_status;$('employeeFormTitle').textContent='Edit employee';$('employeeFormPanel').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}catch(e){alert(e.message)}};
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.go)));
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)throw error;await enterApp(data.user)}catch(err){showError('loginError',err)}});
+$('logout').onclick=async()=>{await sb.auth.signOut();$('app').style.display='none';$('login').style.display='grid'};
+$('refresh').onclick=()=>loadPage(document.querySelector('.section.active')?.id||'dashboard');$('loadPayroll').onclick=()=>loadPage('payroll');
+$('addEmployee').onclick=()=>{$('employeeForm').reset();$('employeeId').value='';$('employeeFormTitle').textContent='Add employee';$('employeeFormPanel').classList.remove('hidden')};$('cancelEmployee').onclick=resetEmployeeForm;
+$('employeeForm').onsubmit=async e=>{e.preventDefault();$('employeeError').textContent='';const id=$('employeeId').value;const payload={employee_code:$('empCode').value.trim(),full_name:$('empName').value.trim(),phone:$('empPhone').value.trim()||null,email:$('empEmail').value.trim()||null,branch_id:$('empBranch').value||null,job_title:$('empJob').value.trim()||null,basic_salary:Number($('empSalary').value),employment_date:$('empDate').value||null,bank_name:$('empBank').value.trim()||null,account_name:$('empAccountName').value.trim()||null,account_number:$('empAccountNumber').value.trim()||null,employment_status:$('empStatus').value};try{const q=id?sb.from('payroll_employees').update(payload).eq('id',id):sb.from('payroll_employees').insert(payload);const {error}=await q;if(error)throw error;resetEmployeeForm();await loadEmployees();alert('Employee saved successfully.')}catch(err){showError('employeeError',err)}};
+$('addBranch').onclick=()=>$('branchFormPanel').classList.remove('hidden');$('cancelBranch').onclick=()=>{$('branchForm').reset();$('branchFormPanel').classList.add('hidden')};
+$('branchForm').onsubmit=async e=>{e.preventDefault();$('branchError').textContent='';try{const {error}=await sb.from('payroll_branches').insert({branch_name:$('branchName').value.trim(),branch_code:$('branchCode').value.trim().toUpperCase(),address:$('branchAddress').value.trim()||null,phone:$('branchPhone').value.trim()||null});if(error)throw error;$('branchForm').reset();$('branchFormPanel').classList.add('hidden');await loadBranches();alert('Branch saved successfully.')}catch(err){showError('branchError',err)}};
+(function init(){if(SUPABASE_URL.startsWith('PASTE_')||SUPABASE_ANON_KEY.startsWith('PASTE_')){$('configNotice').classList.remove('hidden');$('loginForm').querySelector('button').disabled=true;return}sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);sb.auth.getSession().then(async({data})=>{if(data.session){try{await enterApp(data.session.user)}catch(e){$('loginError').textContent=e.message;await sb.auth.signOut()}}});})();
+</script>
+</body>
+</html>
